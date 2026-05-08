@@ -8,27 +8,6 @@
 
 # Smart Laboratory Equipment Monitoring System Using Sensor-Based Monitoring and Automated Protection
 
----
-
-### Submitted by:
-
-- ABISTADO, ANGELLA LEZETTE L. – 22-03971  
-- CALALO, FRANCIS IVAN P. – 22-08839  
-- CALE, AILEN CHRASE D. – 22-09975  
-- CANTAL, CELESTE F. – 22-03151  
-- DE VILLA, CRISAMOR T. – 22-01786  
-- MACATANGAY, JOHN MESSIAH V. – 22-01907  
-- ROSALES II, JOHN VINCENT M. – 22-03434  
-
-### Submitted to:
-**ENGR. SELVERINO MAGON**  
-Course Instructor  
-
-### Date Submitted:
-**March 25, 2026**
-
----
-
 # EXECUTIVE SUMMARY
 
 In many laboratories, for instance, the usage of equipment is often monitored using a logbook or even supervision. Although this method is easy, it is often characterized by several disadvantages, including incorrect recording, delays, and even abuse of the equipment. This, therefore, calls for a better system that can monitor and control the equipment in real time, both in terms of efficiency and safety.
