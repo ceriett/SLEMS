@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SLEMS – Login | Smart Lab Equipment Monitoring System</title>
+<meta name="description" content="Login to the Smart Laboratory Equipment Monitoring System – ECE 410 Group 6"/>
+<link rel="stylesheet" href="style.css"/>
+<style>
+  .error-msg { color:#ef4444; font-size:12.5px; margin-top:8px; text-align:center; min-height:18px; }
+  .spin { display:inline-block; animation:spin .7s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .demo-box { background:rgba(101,6,4,.12); border:1px solid rgba(101,6,4,.3); border-radius:8px; padding:12px 14px; margin-top:18px; font-size:12px; color:var(--cream2); }
+  .demo-box strong { display:block; color:var(--cream); font-size:11px; text-transform:uppercase; letter-spacing:.5px; margin-bottom:6px; }
+  .demo-box code { font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--amber); }
+</style>
+</head>
+<body>
+<div class="login-bg">
+  <div class="login-grid"></div>
+  <div class="scan-line"></div>
+
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="shield">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 14l-3-3 1.41-1.41L11 12.17l4.59-4.58L17 9l-6 6z"/>
+        </svg>
+      </div>
+      <h2>SLEMS</h2>
+      <p>Smart Laboratory Equipment Monitoring System</p>
+    </div>
+
+    <div class="tab-switch">
+      <button class="tab-btn active" id="tabUser" onclick="switchTab('user')">
+        <svg viewBox="0 0 24 24" fill="currentColor" style="width:13px;height:13px;vertical-align:middle;margin-right:4px"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+        Student Login
+      </button>
+      <button class="tab-btn" id="tabAdmin" onclick="switchTab('admin')">
+        <svg viewBox="0 0 24 24" fill="currentColor" style="width:13px;height:13px;vertical-align:middle;margin-right:4px"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+        Admin Login
+      </button>
+    </div>
+
+    <form id="formUser" onsubmit="loginUser(event)">
+      <div class="form-group">
+        <label class="form-label">RFID Card ID</label>
+        <input id="rfidInput" class="form-input" placeholder="e.g. RF-001" autocomplete="off" required/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">PIN</label>
+        <input id="pinInput" type="password" class="form-input" placeholder="4-digit PIN" maxlength="4" required/>
+      </div>
+      <button type="submit" class="login-btn" id="btnUser">Authenticate</button>
+      <p class="error-msg" id="errUser"></p>
+    </form>
+
+    <form id="formAdmin" class="hidden" onsubmit="loginAdmin(event)">
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input id="adminUser" class="form-input" placeholder="Enter username" autocomplete="off" required/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input id="adminPass" type="password" class="form-input" placeholder="Enter password" required/>
+      </div>
+      <button type="submit" class="login-btn" id="btnAdmin">Sign In</button>
+      <p class="error-msg" id="errAdmin"></p>
+    </form>
+
+    <div class="demo-box">
+      <strong>Demo Credentials</strong>
+      <div id="hintUser">RFID: <code>RF-001</code> &nbsp;·&nbsp; PIN: <code>3971</code></div>
+      <div id="hintAdmin" class="hidden">Username: <code>admin</code> &nbsp;·&nbsp; Password: <code>admin123</code></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // If already logged in, redirect
+  fetch('/api/me').then(r => r.json()).then(d => {
+    if (d.ok) window.location.href = d.role === 'admin' ? '/admin.html' : '/user.html';
+  });
+
+  function switchTab(tab) {
+    const isUser = tab === 'user';
+    document.getElementById('tabUser').classList.toggle('active', isUser);
+    document.getElementById('tabAdmin').classList.toggle('active', !isUser);
+    document.getElementById('formUser').classList.toggle('hidden', !isUser);
+    document.getElementById('formAdmin').classList.toggle('hidden', isUser);
+    document.getElementById('hintUser').classList.toggle('hidden', !isUser);
+    document.getElementById('hintAdmin').classList.toggle('hidden', isUser);
+    document.getElementById('errUser').textContent = '';
+    document.getElementById('errAdmin').textContent = '';
+  }
+
+  function setLoading(btnId, loading) {
+    const b = document.getElementById(btnId);
+    b.disabled = loading;
+    b.innerHTML = loading
+      ? '<span class="spin">&#8635;</span> Authenticating…'
+      : (btnId === 'btnUser' ? 'Authenticate' : 'Sign In');
+  }
+
+  async function loginUser(e) {
+    e.preventDefault();
+    const rfid = document.getElementById('rfidInput').value.trim().toUpperCase();
+    const pin  = document.getElementById('pinInput').value.trim();
+    document.getElementById('errUser').textContent = '';
+    setLoading('btnUser', true);
+    try {
+      const res  = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rfid, pin })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        window.location.href = data.redirect;
+      } else {
+        document.getElementById('errUser').textContent = data.msg || 'Invalid RFID or PIN.';
+        setLoading('btnUser', false);
+        document.getElementById('pinInput').value = '';
+      }
+    } catch {
+      document.getElementById('errUser').textContent = 'Connection error.';
+      setLoading('btnUser', false);
+    }
+  }
+
+  async function loginAdmin(e) {
+    e.preventDefault();
+    const username = document.getElementById('adminUser').value.trim();
+    const password = document.getElementById('adminPass').value;
+    document.getElementById('errAdmin').textContent = '';
+    setLoading('btnAdmin', true);
+    try {
+      const res  = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        window.location.href = data.redirect;
+      } else {
+        document.getElementById('errAdmin').textContent = data.msg || 'Invalid credentials.';
+        setLoading('btnAdmin', false);
+        document.getElementById('adminPass').value = '';
+      }
+    } catch {
+      document.getElementById('errAdmin').textContent = 'Connection error.';
+      setLoading('btnAdmin', false);
+    }
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SLEMS – Student Portal</title>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<div class="app-layout">
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon"><svg viewBox="0 0 24 24" fill="white"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg></div>
+    <div><div class="logo-text">SLEMS</div><div class="logo-sub">Student Portal</div></div>
+  </div>
+  <nav class="nav-section">
+    <div class="nav-label">Navigation</div>
+    <div class="nav-item active" onclick="showSection('home')"><svg viewBox="0 0 24 24" fill="currentColor" style="width:17px;height:17px"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</div>
+    <div class="nav-item" onclick="showSection('equipment')"><svg viewBox="0 0 24 24" fill="currentColor" style="width:17px;height:17px"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>Equipment</div>
+    <div class="nav-item" onclick="showSection('mylog')"><svg viewBox="0 0 24 24" fill="currentColor" style="width:17px;height:17px"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>My Activity</div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-badge">
+      <div class="avatar" id="userAvatar">??</div>
+      <div><div class="user-name" id="userName">—</div><div class="user-role" id="userRfid">—</div></div>
+    </div>
+    <button class="btn btn-ghost btn-sm w-full" style="margin-top:10px" onclick="logout()">Sign Out</button>
+  </div>
+</aside>
+
+<div class="main-area">
+  <header class="topbar">
+    <div class="topbar-left"><h1 id="pageTitle">Student Portal</h1><p id="pageSub">Welcome back</p></div>
+    <div class="topbar-right"><span class="clock" id="clock">--:--:--</span></div>
+  </header>
+
+  <div class="page-content">
+
+    <!-- HOME -->
+    <div id="sec-home">
+      <div class="section" id="sessionSection"></div>
+      <div class="stats-grid section" style="grid-template-columns:repeat(3,1fr)">
+        <div class="stat-card"><div class="stat-label">Available</div><div class="stat-value" style="color:var(--green)" id="statAvail">0</div><div class="stat-sub">Free to use</div></div>
+        <div class="stat-card"><div class="stat-label">In Use</div><div class="stat-value" style="color:var(--amber)" id="statInUse">0</div><div class="stat-sub">Currently occupied</div></div>
+        <div class="stat-card"><div class="stat-label">Maintenance</div><div class="stat-value" style="color:var(--gray)" id="statMaint">0</div><div class="stat-sub">Unavailable</div></div>
+      </div>
+      <div class="grid-2 section">
+        <div class="card"><div class="card-title">Lab Door</div><div id="doorCardUser"></div></div>
+        <div class="card"><div class="card-title">Recent Activity</div><div id="recentMyLog" style="font-size:13px"></div></div>
+      </div>
+    </div>
+
+    <!-- EQUIPMENT -->
+    <div id="sec-equipment" class="hidden">
+      <div class="section-header section">
+        <div class="section-title">Laboratory Equipment</div>
+        <span class="text-muted" style="font-size:12px">Contact the instructor to reserve equipment</span>
+      </div>
+      <div class="eq-grid" id="userEqGrid"></div>
+    </div>
+
+    <!-- MY LOG -->
+    <div id="sec-mylog" class="hidden">
+      <div class="card section"><div class="card-title">My Activity Log</div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Time</th><th>Equipment</th><th>Action</th><th>Note</th></tr></thead><tbody id="myLogTable"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+<div id="toast-container"></div>
+<script src="simulation.js"></script>
+<script>
+const session = SLEMS.requireAuth('user');
+if (!session) throw new Error('Unauthorized');
+
+document.getElementById('userName').textContent   = session.name;
+document.getElementById('userRfid').textContent   = session.rfid;
+document.getElementById('userAvatar').textContent = session.avatar;
+document.getElementById('pageSub').textContent    = `Welcome, ${session.name.split(' ')[0]}`;
+
+setInterval(() => {
+  document.getElementById('clock').textContent =
+    new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}, 1000);
+
+const SECS = ['home','equipment','mylog'];
+function showSection(id) {
+  SECS.forEach(s => document.getElementById('sec-'+s).classList.toggle('hidden', s!==id));
+  document.querySelectorAll('.nav-item').forEach((el,i) => el.classList.toggle('active', i===SECS.indexOf(id)));
+  renderAll();
+}
+
+function tempColor(t){ return t>=45?'#ef4444':t>=35?'var(--amber)':'var(--green)'; }
+function tempPct(t){ return Math.min(100,((t-20)/40)*100); }
+function logLabel(a){
+  const m={'session-start':'Session Start','session-end':'Session End','door-opened':'Door Opened','door-closed':'Door Closed','anomaly-detected':'Anomaly','access-granted':'Access Granted'};
+  return `<span class="log-action ${a}">${m[a]||a}</span>`;
+}
+
+function renderSession() {
+  const myEq = SLEMS.equipment.find(e=>e.assignedUser===session.rfid && e.status==='in-use');
+  const el = document.getElementById('sessionSection');
+  if (myEq) {
+    const dur = myEq.sessionStart ? SLEMS.formatDuration(Date.now()-myEq.sessionStart) : '—';
+    const health = SLEMS.getHealthScore(myEq);
+    const hl = SLEMS.healthLabel(health);
+    el.innerHTML = `
+    <div class="session-card">
+      <h3>Active Session</h3>
+      <div class="eq-name">${myEq.name}</div>
+      <div style="font-size:13px;color:var(--cream2);margin-top:2px">${myEq.model} &middot; ${myEq.location}</div>
+      <div class="timer">${dur}</div>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap">
+        <span class="badge in-use"><span class="dot"></span>In Use</span>
+        <span style="font-size:12px;color:var(--cream2)">Temp: <span class="mono" style="color:${tempColor(myEq.temperature)}">${myEq.temperature.toFixed(1)}C</span></span>
+        <span style="font-size:12px;color:var(--cream2)">Health: <span class="${hl.cls}" style="font-weight:600">${health.toFixed(0)}% (${hl.label})</span></span>
+      </div>
+    </div>`;
+  } else {
+    el.innerHTML = `
+    <div class="card" style="border-style:dashed;text-align:center;padding:28px;color:var(--cream3)">
+      <svg viewBox="0 0 24 24" fill="currentColor" style="width:36px;height:36px;margin-bottom:8px;opacity:.4"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6z"/></svg>
+      <div style="font-size:14px;font-weight:500">No Active Session</div>
+      <div style="font-size:12px;margin-top:4px">Ask your instructor to assign you equipment</div>
+    </div>`;
+  }
+}
+
+function renderStats() {
+  document.getElementById('statAvail').textContent = SLEMS.equipment.filter(e=>e.status==='available').length;
+  document.getElementById('statInUse').textContent = SLEMS.equipment.filter(e=>e.status==='in-use').length;
+  document.getElementById('statMaint').textContent = SLEMS.equipment.filter(e=>e.status==='maintenance').length;
+}
+
+function renderDoor() {
+  const d = SLEMS.door; const open = d.status==='open';
+  const el = document.getElementById('doorCardUser'); if(!el) return;
+  el.innerHTML = `
+    <div style="display:flex;align-items:center;gap:14px;padding:10px 0">
+      <div style="width:44px;height:44px;border-radius:10px;background:${open?'rgba(245,158,11,.15)':'rgba(34,197,94,.1)'};display:grid;place-items:center">
+        <svg viewBox="0 0 24 24" fill="${open?'var(--amber)':'var(--green)'}" style="width:24px;height:24px">
+          ${open?'<path d="M19 19h-1V6.5C18 5.12 16.88 4 15.5 4h-7C7.12 4 6 5.12 6 6.5V19H5v2h14v-2zm-8.5 0V6.5h5V19h-5z"/>':'<path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>'}
+        </svg>
+      </div>
+      <div>
+        <div style="font-size:16px;font-weight:700;color:${open?'var(--amber)':'var(--green)'}">${open?'OPEN':'CLOSED'}</div>
+        <div class="text-muted">Updated: ${SLEMS.formatDateTime(d.lastChanged)}</div>
+      </div>
+    </div>`;
+}
+
+function renderEqGrid() {
+  const el = document.getElementById('userEqGrid'); if(!el) return;
+  el.innerHTML = SLEMS.equipment.map(eq => {
+    const user = eq.assignedUser ? SLEMS.getUserByRfid(eq.assignedUser) : null;
+    const isMine = eq.assignedUser === session.rfid;
+    const health = SLEMS.getHealthScore(eq);
+    const hl = SLEMS.healthLabel(health);
+    const myReq = SLEMS.getUserRequests(session.rfid).find(r => r.eqId === eq.id && r.status !== 'rejected');
+    const hasPending = myReq && myReq.status === 'pending';
+
+    let actionHTML = '';
+    if (eq.status === 'available') {
+      if (hasPending) {
+        actionHTML = `<div style="margin-top:10px;padding:8px 10px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);border-radius:7px;font-size:12px;color:var(--amber);font-weight:500">Request pending approval...</div>`;
+      } else {
+        actionHTML = `<button class="btn btn-primary btn-sm" style="margin-top:10px;width:100%" onclick="requestBorrow('${eq.id}')">Request to Borrow</button>`;
+      }
+    } else if (isMine) {
+      actionHTML = `<div style="margin-top:10px;font-size:12px;color:var(--amber);border-top:1px solid var(--border);padding-top:8px;font-weight:500">Your active session</div>`;
+    } else if (myReq && myReq.status === 'rejected') {
+      actionHTML = `<div style="margin-top:10px;padding:8px 10px;background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.2);border-radius:7px;font-size:12px;color:#ef4444">Request rejected${myReq.note ? `: ${myReq.note}` : ''}</div>`;
+    }
+
+    return `
+    <div class="eq-card ${eq.status}">
+      <div class="eq-header">
+        <div>
+          <div class="eq-name">${eq.name}</div>
+          <div class="eq-model mono">${eq.model}</div>
+          <div class="eq-loc">${eq.location}</div>
+        </div>
+        <span class="badge ${eq.status}"><span class="dot"></span>${eq.status.replace('-',' ')}</span>
+      </div>
+      <div class="temp-row">
+        <span style="font-size:11px;color:var(--cream3)">TEMP</span>
+        <div class="temp-bar"><div class="temp-fill" style="width:${tempPct(eq.temperature)}%;background:${tempColor(eq.temperature)}"></div></div>
+        <span class="mono" style="font-size:12px;color:${tempColor(eq.temperature)}">${eq.temperature.toFixed(1)}C</span>
+      </div>
+      <div style="margin-top:8px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">
+          <span style="color:var(--cream3)">HEALTH</span>
+          <span class="${hl.cls}" style="font-weight:600">${health.toFixed(0)}%</span>
+        </div>
+        <div class="health-bar"><div class="health-fill ${hl.cls}" style="width:${health}%"></div></div>
+      </div>
+      ${user && !isMine ? `<div style="margin-top:8px;font-size:12px;color:var(--cream3);border-top:1px solid var(--border);padding-top:8px">In use by: ${user.name}</div>` : ''}
+      ${actionHTML}
+    </div>`;
+  }).join('');
+}
+
+function requestBorrow(eqId) {
+  const result = SLEMS.submitRequest(session.rfid, eqId);
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast ${result.ok ? 'info' : 'warning'}`;
+  t.textContent = result.msg; c.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+  renderAll();
+}
+
+
+function renderMyLog() {
+  const myLogs = SLEMS.activityLog.filter(l=>l.rfid===session.rfid);
+  const recentEl = document.getElementById('recentMyLog');
+  if (recentEl) {
+    recentEl.innerHTML = myLogs.length ? myLogs.slice(0,4).map(l=>`
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
+        <span style="font-size:12px">${l.eqName}</span>
+        <div style="display:flex;align-items:center;gap:8px">${logLabel(l.action)}<span class="text-muted text-xs">${SLEMS.formatTime(l.time)}</span></div>
+      </div>`).join('')
+    : '<p class="text-muted">No activity yet.</p>';
+  }
+  const fullEl = document.getElementById('myLogTable');
+  if (fullEl) {
+    fullEl.innerHTML = myLogs.length ? myLogs.map(l=>`
+      <tr><td class="text-xs">${SLEMS.formatDateTime(l.time)}</td>
+      <td style="font-size:13px">${l.eqName}</td>
+      <td>${logLabel(l.action)}</td>
+      <td class="text-muted">${l.note}</td></tr>`).join('')
+    : '<tr><td colspan="4" class="text-muted" style="text-align:center;padding:20px">No activity yet.</td></tr>';
+  }
+}
+
+function renderAll() { renderSession(); renderStats(); renderDoor(); renderEqGrid(); renderMyLog(); }
+
+function logout() { SLEMS.clearSession(); window.location.href='index.html'; }
+
+renderAll();
+SLEMS.startSim(() => renderAll());
+
+setInterval(() => {
+  const myEq = SLEMS.equipment.find(e=>e.assignedUser===session.rfid && e.status==='in-use');
+  const timerEl = document.querySelector('.timer');
+  if (timerEl && myEq?.sessionStart)
+    timerEl.textContent = SLEMS.formatDuration(Date.now()-myEq.sessionStart);
+}, 1000);
+</script>
+</body>
+</html>

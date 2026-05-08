@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SLEMS – Admin Dashboard</title>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<div class="app-layout">
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon"><svg viewBox="0 0 24 24" fill="white"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg></div>
+    <div><div class="logo-text">SLEMS</div><div class="logo-sub">Admin Panel</div></div>
+  </div>
+  <nav class="nav-section">
+    <div class="nav-label">Main</div>
+    <div class="nav-item active" onclick="showSection('dashboard')"><svg viewBox="0 0 24 24" fill="currentColor" style="width:17px;height:17px"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>Dashboard</div>
+    <div class="nav-item" onclick="showSection('requests')" id="navRequests"><svg viewBox="0 0 24 24" fill="currentColor" style="width:17px;height:17px"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>Requests <span id="reqBadge" class="notif-count hidden" style="position:static;margin-left:auto">0</span></div>
+    <div class="nav-item" onclick="showSection('equipment')"><svg viewBox="0 0 24 24" fill="currentColor" style="width:17px;height:17px"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>Equipment</div>
+    <div class="nav-item" onclick="showSection('analytics')"><svg viewBox="0 0 24 24" fill="currentColor" style="width:17px;height:17px"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>Analytics</div>
+    <div class="nav-item" onclick="showSection('sensors')"><svg viewBox="0 0 24 24" fill="currentColor" style="width:17px;height:17px"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>Sensors</div>
+    <div class="nav-item" onclick="showSection('logs')"><svg viewBox="0 0 24 24" fill="currentColor" style="width:17px;height:17px"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>Activity Log</div>
+    <div class="nav-item" onclick="showSection('receipts')"><svg viewBox="0 0 24 24" fill="currentColor" style="width:17px;height:17px"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17L4 17.17V4h16v12z"/></svg>Receipts</div>
+    <div class="nav-item" onclick="showSection('users')"><svg viewBox="0 0 24 24" fill="currentColor" style="width:17px;height:17px"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>Users</div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-badge">
+      <div class="avatar" id="adminAvatar">SM</div>
+      <div><div class="user-name" id="adminName">Admin</div><div class="user-role">Administrator</div></div>
+    </div>
+    <button class="btn btn-ghost btn-sm w-full" style="margin-top:10px" onclick="logout()">Sign Out</button>
+  </div>
+</aside>
+
+<div class="main-area">
+  <header class="topbar">
+    <div class="topbar-left"><h1 id="pageTitle">Dashboard Overview</h1><p id="pageSub">Real-time laboratory monitoring</p></div>
+    <div class="topbar-right">
+      <span class="clock" id="clock">--:--:--</span>
+      <button class="notif-btn" onclick="toggleAlerts()" id="notifBtn">
+        <svg viewBox="0 0 24 24" fill="currentColor" style="width:18px;height:18px"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+        <span class="notif-count hidden" id="notifCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="page-content">
+    <!-- Alerts panel -->
+    <div id="alertsPanel" class="hidden section">
+      <div class="card"><div class="card-title">Alerts</div><div id="alertsList"></div></div>
+    </div>
+
+    <!-- REQUESTS -->
+    <div id="sec-requests" class="hidden">
+      <div class="section-header section"><div class="section-title">Borrow Requests</div><span class="text-muted" style="font-size:12px">Review and approve or reject student equipment requests</span></div>
+      <div class="card section">
+        <div class="filter-tabs" style="margin-bottom:14px">
+          <button class="filter-tab active" onclick="filterReqs('all',this)">All</button>
+          <button class="filter-tab" onclick="filterReqs('pending',this)">Pending</button>
+          <button class="filter-tab" onclick="filterReqs('approved',this)">Approved</button>
+          <button class="filter-tab" onclick="filterReqs('rejected',this)">Rejected</button>
+        </div>
+        <div id="reqList"></div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="sec-dashboard">
+      <div class="stats-grid section">
+        <div class="stat-card"><div class="stat-label">Total Equipment</div><div class="stat-value" id="statTotal">7</div><div class="stat-sub">Registered devices</div></div>
+        <div class="stat-card"><div class="stat-label">Active Now</div><div class="stat-value" style="color:var(--amber)" id="statActive">0</div><div class="stat-sub">Equipment in use</div></div>
+        <div class="stat-card"><div class="stat-label">Active Users</div><div class="stat-value" style="color:var(--green)" id="statUsers">0</div><div class="stat-sub">Students in session</div></div>
+        <div class="stat-card"><div class="stat-label">Active Anomalies</div><div class="stat-value" style="color:#ef4444" id="statAnomalies">0</div><div class="stat-sub">Unresolved detections</div></div>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-title">Equipment Status</div><button class="btn btn-primary btn-sm" onclick="showSection('equipment')">Manage</button></div>
+        <div class="eq-grid" id="dashEqGrid"></div>
+      </div>
+      <div class="grid-2 section">
+        <div class="card"><div class="card-title">Door Access Sensor</div><div id="doorCardDash"></div></div>
+        <div class="card"><div class="card-title">Recent Activity</div><div class="table-wrap" style="max-height:200px;overflow-y:auto"><table><thead><tr><th>Time</th><th>User</th><th>Action</th></tr></thead><tbody id="recentLog"></tbody></table></div></div>
+      </div>
+    </div>
+
+    <!-- EQUIPMENT -->
+    <div id="sec-equipment" class="hidden">
+      <div class="section-header section"><div class="section-title">All Equipment</div><button class="btn btn-primary btn-sm" onclick="openAssignModal()">+ Assign</button></div>
+      <div class="eq-grid" id="eqGrid"></div>
+    </div>
+
+    <!-- ANALYTICS -->
+    <div id="sec-analytics" class="hidden">
+      <div class="grid-2 section">
+        <div class="card"><div class="card-title">Predictive Maintenance</div><div id="pmList"></div></div>
+        <div class="card">
+          <div class="card-title">Anomaly Detection</div>
+          <div class="filter-tabs" style="margin-bottom:12px">
+            <button class="filter-tab active" onclick="filterAnomalies('all',this)">All</button>
+            <button class="filter-tab" onclick="filterAnomalies('active',this)">Active</button>
+            <button class="filter-tab" onclick="filterAnomalies('resolved',this)">Resolved</button>
+          </div>
+          <div id="anomalyList" style="max-height:400px;overflow-y:auto"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SENSORS -->
+    <div id="sec-sensors" class="hidden">
+      <div class="grid-2 section">
+        <div class="card"><div class="card-title">Temperature Sensors</div><div id="tempSensors"></div></div>
+        <div class="card"><div class="card-title">Door Access Sensor</div><div id="doorCardSensor"></div></div>
+      </div>
+    </div>
+
+    <!-- LOGS -->
+    <div id="sec-logs" class="hidden">
+      <div class="card section">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+          <div class="card-title" style="margin-bottom:0">Activity Log</div>
+          <a href="/api/logs/export.csv" class="btn btn-ghost btn-sm" download>
+            <svg viewBox="0 0 24 24" fill="currentColor" style="width:14px;height:14px"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+            Export CSV
+          </a>
+        </div>
+        <div class="table-wrap" style="max-height:500px;overflow-y:auto">
+          <table><thead><tr><th>#</th><th>Time</th><th>User</th><th>Equipment</th><th>Action</th><th>Note</th></tr></thead><tbody id="fullLog"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECEIPTS -->
+    <div id="sec-receipts" class="hidden">
+      <div class="section-header section"><div class="section-title">Borrow Receipts</div><span class="text-muted" style="font-size:12px">All equipment borrowing records</span></div>
+      <div class="card section">
+        <div class="table-wrap">
+          <table><thead><tr><th>Receipt #</th><th>Student</th><th>Equipment</th><th>Borrowed</th><th>Returned</th><th>Duration</th><th></th></tr></thead><tbody id="receiptsTable"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div id="sec-users" class="hidden">
+      <div class="card section"><div class="card-title">Registered Users</div>
+        <div class="table-wrap"><table><thead><tr><th>RFID</th><th>Name</th><th>Student ID</th><th>Status</th></tr></thead><tbody id="usersTable"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- Assign Modal -->
+<div class="modal-overlay" id="assignModal">
+  <div class="modal"><h3>Assign Equipment</h3>
+    <div class="form-group"><label class="form-label">Equipment</label><select id="modalEq" class="form-input"></select></div>
+    <div class="form-group"><label class="form-label">User</label><select id="modalUser" class="form-input"></select></div>
+    <div style="display:flex;gap:10px;margin-top:4px">
+      <button class="btn btn-primary w-full" onclick="doAssign()">Assign</button>
+      <button class="btn btn-ghost w-full" onclick="closeModal('assignModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Equipment Modal -->
+<div class="modal-overlay" id="addEqModal">
+  <div class="modal"><h3>Add Equipment</h3>
+    <div class="form-group"><label class="form-label">Equipment Name</label><input id="newEqName" class="form-input" placeholder="e.g. LCR Meter"/></div>
+    <div class="form-group"><label class="form-label">Model</label><input id="newEqModel" class="form-input" placeholder="e.g. DE-5000"/></div>
+    <div class="form-group"><label class="form-label">Location</label><input id="newEqLoc" class="form-input" placeholder="e.g. Bench D1"/></div>
+    <div class="form-group"><label class="form-label">Maintenance Interval (hours)</label><input id="newEqInterval" class="form-input" type="number" value="200" min="10"/></div>
+    <div style="display:flex;gap:10px;margin-top:4px">
+      <button class="btn btn-primary w-full" onclick="doAddEquipment()">Add Equipment</button>
+      <button class="btn btn-ghost w-full" onclick="closeModal('addEqModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="client.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
